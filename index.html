@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glasses Translator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.45 system-ui,sans-serif;margin:0 auto;max-width:640px;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+button,select{font:inherit;min-height:44px;max-width:100%}
+#go{width:100%;min-height:60px;font-size:20px}
+progress,meter{width:100%}
+label{display:block;margin:10px 0}
+label select{display:block;width:100%}
+input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+#log{list-style:none;padding:0}
+#log li{padding:10px 0;border-top:1px solid #8886;overflow-wrap:anywhere}
+#log b{font-size:21px;font-weight:600;display:block}
+small{opacity:.75}
+</style>
+</head>
+<body>
+<h1>Glasses Translator</h1>
+<button id="go">Start</button>
+<p id="status" role="status">Connect your glasses in Bluetooth settings, then press Start. The first start downloads about 77 MB, so use Wi-Fi.</p>
+<progress id="bar" max="100" value="0" hidden></progress>
+<meter id="level" min="0" max="1" value="0" aria-label="Microphone level"></meter>
+<p><button id="test">Test glasses sound</button> <button id="clear">Clear list</button></p>
+<ul id="log" aria-live="polite"></ul>
+<details>
+<summary>Settings</summary>
+<label>Language being spoken <select id="lang"><option value="">Detect automatically</option></select></label>
+<label>Accuracy <select id="model">
+<option value="base">Quick (77 MB download)</option>
+<option value="small">Better but slower (250 MB download)</option></select></label>
+<label>Microphone <select id="mic"><option value="">Default</option></select></label>
+<label><input type="checkbox" id="speak" checked> Read translations out loud</label>
+<label><input type="checkbox" id="orig"> Also show the original words (slower)</label>
+</details>
+<p><small>Translates into English. Speech is processed on this device and is not uploaded. Keep this screen open while listening. It can get things wrong, so don't rely on it for anything important.</small></p>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    // one quick reload the first time, so the faster mode turns on
+    let done; try { done = sessionStorage.getItem('gt-r'); sessionStorage.setItem('gt-r', '1'); } catch { done = 1; }
+    if (!crossOriginIsolated && !done && document.getElementById('go').textContent === 'Start') location.reload();
+  }).catch(() => {});
+}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
